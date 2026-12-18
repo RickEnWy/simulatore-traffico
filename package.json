@@ -1,0 +1,22 @@
+{
+  "name": "simulatore-traffico",
+  "version": "1.0.0",
+  "description": "Simulatore di traffico interattivo con le regole del Codice della strada italiano",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "build": {
+    "appId": "it.simulatore.traffico",
+    "productName": "Simulatore di traffico",
+    "files": ["index.html", "main.js"],
+    "mac": { "target": "dmg", "category": "public.app-category.education" },
+    "win": { "target": "nsis" }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}
