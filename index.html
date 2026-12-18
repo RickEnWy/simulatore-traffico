@@ -309,6 +309,8 @@ function hwLaneChange(w,v,list,aCur,v0){
     const k=v.lane+d;if(!hwLaneOK(w,v,k))continue;
     const{lead,foll}=hwLF(list,k,v.p,v);
     if(lead&&lead.p-v.p-(lead.len+v.len)/2<(v.spav?1:2.5))continue;
+    // niente cambio se si arriva troppo veloci su chi è già nella corsia
+    if(lead&&v.v>lead.v&&(v.v-lead.v)**2/(2*(lead.p-v.p-(lead.len+v.len)/2))>(v.spav?6:4))continue;
     if(foll){const g=v.p-foll.p-(foll.len+v.len)/2;if(g<(v.spav?1:3))continue;
       if(idm(foll,hwLimit(w,foll)*foll.fac,g,v.v)<-(v.spav?7:urgent?4:2.5))continue}
     const aNew=hwAcc(w,v,k,lead,v0);
@@ -423,19 +425,23 @@ function spawnPolice(t){
   addLog(`Polizia: parte l'inseguimento dello spavaldo n. ${t.id}`,'pol');
   if(W.type==='hw')W.pend.push({v:c,cw:t.cw,p:Math.max(0,t.p-140),wait:0});else W.pend.push({v:c,route:t.route,wait:0});
 }
+// velocità massima da cui un veicolo riesce a fermarsi (o a portarsi alla velocità u) in g metri
+const vStop=(v,g,u)=>Math.sqrt(u*u+2*v.b*Math.max(0,g-v.s0-1));
 function tryPending(w,dt){
   w.pend=w.pend.filter(q=>{
     q.wait+=dt;const v=q.v;
     if(w.type==='hw'){
       const p=q.p||0;if(w.veh.some(o=>o.cw===q.cw&&(o.lane===-1||(o.lanes&&o.lanes.includes(-1)))&&Math.abs(o.p-p)<(q.wait<5?14:(o.len+v.len)/2+2)))return true;
-      Object.assign(v,{cw:q.cw,p,lane:-1,lat:-1,v:30,lcT:.5,blinkT:0});hwPos(w,v);v.px=v.x;v.py=v.y;v.ph=v.h;w.veh.push(v);return false;
+      Object.assign(v,{cw:q.cw,p,lane:-1,lat:-1,v:30,lcT:.5,blinkT:0});
+      const{lead}=hwLF(w.veh.filter(o=>o.cw===q.cw),-1,p,v);if(lead)v.v=Math.min(v.v,vStop(v,lead.p-p-(lead.len+v.len)/2,lead.v));if(v.stopP!=null)v.v=Math.min(v.v,vStop(v,v.stopP-p-v.len/2,0));
+      hwPos(w,v);v.px=v.x;v.py=v.y;v.ph=v.h;w.veh.push(v);return false;
     }
     const st=q.route.P.pts[0];
     if(w.veh.some(o=>Math.hypot(o.x-st[0],o.y-st[1])<o.len/2+(q.wait<5?7:v.len/2+1.5)))return true;
     Object.assign(v,{route:q.route,d:0,pi:0});const p=posAt(q.route.P,0,0);v.x=p.x;v.y=p.y;v.h=p.h;v.px=v.x;v.py=v.y;v.ph=v.h;
     // entra a una velocità da cui riesce a fermarsi prima di chi precede o del punto di arresto
-    v.v=w.limitOf(v)*1.2;const L=spatialLeader(v),vs=(g,u)=>Math.sqrt(u*u+2*v.b*Math.max(0,g-v.s0-1));
-    if(L)v.v=Math.min(v.v,vs(L.gap,Math.max(0,L.v)));if(v.stopD!=null)v.v=Math.min(v.v,vs(v.stopD-v.len/2,0));
+    v.v=w.limitOf(v)*1.2;const L=spatialLeader(v);
+    if(L)v.v=Math.min(v.v,vStop(v,L.gap,Math.max(0,L.v)));if(v.stopD!=null)v.v=Math.min(v.v,vStop(v,v.stopD-v.len/2,0));
     w.veh.push(v);return false;
   });
 }
