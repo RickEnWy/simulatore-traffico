@@ -11,7 +11,8 @@
   "scripts": {
     "start": "electron .",
     "dist:mac": "electron-builder --mac",
-    "dist:win": "electron-builder --win"
+    "dist:win": "electron-builder --win",
+    "test": "node test/smoke.js 1"
   },
   "build": {
     "appId": "it.simulatore.traffico",
