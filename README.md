@@ -16,7 +16,14 @@ Simulatore interattivo, visto dall'alto, in cui auto, camion e treni rispettano 
 - Densità del traffico, quota di camion, velocità della simulazione, pioggia, telecamera che segue lo spavaldo.
 - Trascina per spostarti, rotella per lo zoom, clic su un veicolo per vederne velocità e limite.
 
-## Avvio
+## Scarica l'app
+
+Dalla pagina [Releases](https://github.com/RickEnWy/simulatore-traffico/releases/latest) scarica:
+
+- **Mac**: il file `.dmg` (`arm64` per i Mac con chip Apple M, `x64` per i Mac Intel). Aprilo e trascina l'app in Applicazioni. La prima volta fai clic destro sull'app e scegli **Apri**: l'app non è firmata da uno sviluppatore Apple.
+- **Windows**: il file `.exe`. Se compare l'avviso di Windows SmartScreen, scegli **Ulteriori informazioni** e poi **Esegui comunque**.
+
+## Avvio dal codice
 
 ### Nel browser
 
