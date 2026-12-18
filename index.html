@@ -432,7 +432,10 @@ function tryPending(w,dt){
     }
     const st=q.route.P.pts[0];
     if(w.veh.some(o=>Math.hypot(o.x-st[0],o.y-st[1])<o.len/2+(q.wait<5?7:v.len/2+1.5)))return true;
-    Object.assign(v,{route:q.route,d:0,pi:0});const p=posAt(q.route.P,0,0);v.x=p.x;v.y=p.y;v.h=p.h;v.px=v.x;v.py=v.y;v.ph=v.h;v.v=w.limitOf(v)*1.2;
+    Object.assign(v,{route:q.route,d:0,pi:0});const p=posAt(q.route.P,0,0);v.x=p.x;v.y=p.y;v.h=p.h;v.px=v.x;v.py=v.y;v.ph=v.h;
+    // entra a una velocità da cui riesce a fermarsi prima di chi precede o del punto di arresto
+    v.v=w.limitOf(v)*1.2;const L=spatialLeader(v),vs=(g,u)=>Math.sqrt(u*u+2*v.b*Math.max(0,g-v.s0-1));
+    if(L)v.v=Math.min(v.v,vs(L.gap,Math.max(0,L.v)));if(v.stopD!=null)v.v=Math.min(v.v,vs(v.stopD-v.len/2,0));
     w.veh.push(v);return false;
   });
 }
