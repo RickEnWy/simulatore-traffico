@@ -2,6 +2,11 @@
   "name": "simulatore-traffico",
   "version": "1.0.0",
   "description": "Simulatore di traffico interattivo con le regole del Codice della strada italiano",
+  "author": "RickEnWy",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RickEnWy/simulatore-traffico.git"
+  },
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -11,9 +16,17 @@
   "build": {
     "appId": "it.simulatore.traffico",
     "productName": "Simulatore di traffico",
-    "files": ["index.html", "main.js"],
-    "mac": { "target": "dmg", "category": "public.app-category.education" },
-    "win": { "target": "nsis" }
+    "files": [
+      "index.html",
+      "main.js"
+    ],
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.education"
+    },
+    "win": {
+      "target": "nsis"
+    }
   },
   "devDependencies": {
     "electron": "^33.2.0",
